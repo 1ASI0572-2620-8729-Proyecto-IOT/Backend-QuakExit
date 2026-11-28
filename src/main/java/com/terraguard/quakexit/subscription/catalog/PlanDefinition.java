@@ -6,11 +6,12 @@ import java.math.BigDecimal;
 import java.util.List;
 
 public record PlanDefinition(
-    PlanCode code,
-    String name,
-    BigDecimal hardwarePrice,
-    BigDecimal monthlyPrice,
-    BigDecimal annualPrice,
-    String currency,
-    boolean firstYearIncluded,
-    List<FeatureCode> features) {}
+        PlanCode code,
+        String name,
+        BigDecimal hardwarePrice,
+        BigDecimal monthlyPrice,
+        BigDecimal annualPrice,
+        String currency,
+        boolean firstYearIncluded,
+        List<FeatureCode> features) {
+}

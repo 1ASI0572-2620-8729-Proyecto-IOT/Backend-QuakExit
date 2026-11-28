@@ -1,14 +1,33 @@
 package com.terraguard.quakexit.subscription.model;
 
 public final class SubscriptionEnums {
-    private SubscriptionEnums() {}
+    private SubscriptionEnums() {
+    }
 
-    public enum PlanCode { CLOUD_ESSENTIAL, CLOUD_PLUS, CLOUD_BUILDING, CLOUD_ENTERPRISE }
-    public enum BillingPeriod { MONTHLY, ANNUAL }
-    public enum SubscriptionStatus { ACTIVE, TRIAL, PENDING_PAYMENT, EXPIRED, CANCELLED, PAST_DUE }
-    public enum PaymentStatus { PENDING, APPROVED, REJECTED }
-    public enum CustomerType { PERSON, COMPANY }
-    public enum ScopeType { USER, PROPERTY, BUILDING, COMPANY }
+    public enum PlanCode {
+        CLOUD_ESSENTIAL, CLOUD_PLUS, CLOUD_BUILDING, CLOUD_ENTERPRISE
+    }
+
+    public enum BillingPeriod {
+        MONTHLY, ANNUAL
+    }
+
+    public enum SubscriptionStatus {
+        ACTIVE, TRIAL, PENDING_PAYMENT, EXPIRED, CANCELLED, PAST_DUE
+    }
+
+    public enum PaymentStatus {
+        PENDING, APPROVED, REJECTED
+    }
+
+    public enum CustomerType {
+        PERSON, COMPANY
+    }
+
+    public enum ScopeType {
+        USER, PROPERTY, BUILDING, COMPANY
+    }
+
     public enum FeatureCode {
         DASHBOARD, DIGITAL_TWIN, DEVICE_STATUS, DEVICE_CONTROL_BASIC, PROPERTY_CONFIGURATION,
         MANUAL_SIMULATIONS, PUSH_SMS_ALERTS, EMERGENCY_CONTACTS_5, LOW_BATTERY_ALERTS,
