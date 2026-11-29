@@ -39,13 +39,32 @@ public class SimulationService {
             .status(SimulationStatus.PENDING)
             .building(building)
             .scheduledAt(request.scheduledAt())
+            .description(request.description())
             .triggeredBy(user)
             .build();
         simulation = simulations.save(simulation);
         audit.record(user, "DRILL_SCHEDULED", "SIMULATION", simulation.getId(), null, building.getId(),
             java.util.Map.of("scheduledAt", request.scheduledAt().toString()), null);
         return new ScheduleDrillResponse(simulation.getId(), building.getId(),
-            simulation.getScheduledAt(), simulation.getStatus().name());
+            simulation.getScheduledAt(), "PENDING", request.description());
+    }
+    @Transactional(readOnly = true)
+    public java.util.List<ScheduleDrillResponse> listScheduled(Long buildingId, User user) {
+        var building = buildings.findByIdAndOwnerId(buildingId, user.getId())
+            .orElseThrow(() -> new com.terraguard.quakexit.common.exception.ApiExceptions.ResourceNotFoundException("Edificio no encontrado"));
+        return simulations.findAll().stream()
+            .filter(simulation -> simulation.getBuilding() != null
+                && simulation.getBuilding().getId().equals(building.getId()))
+            .filter(simulation -> simulation.getType() == SimulationType.SCHEDULED)
+            .sorted(java.util.Comparator.comparing(Simulation::getScheduledAt,
+                java.util.Comparator.nullsLast(java.util.Comparator.naturalOrder())))
+            .map(simulation -> new ScheduleDrillResponse(
+                simulation.getId(),
+                building.getId(),
+                simulation.getScheduledAt(),
+                simulation.getStatus() == SimulationStatus.COMPLETED ? "EXECUTED" : simulation.getStatus().name(),
+                simulation.getDescription()))
+            .toList();
     }
     @Transactional public TriggerResponse trigger(TriggerRequest request, User user) {
         validatePermission(request.target(), user);

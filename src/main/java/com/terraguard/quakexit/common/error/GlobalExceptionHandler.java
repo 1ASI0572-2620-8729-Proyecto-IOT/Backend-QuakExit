@@ -33,6 +33,10 @@ public class GlobalExceptionHandler {
             "invalidRows", ex.getInvalidRows(),
             "path", req.getRequestURI()));
     }
+    @ExceptionHandler(IllegalArgumentException.class)
+    ResponseEntity<ApiError> illegalArgument(IllegalArgumentException ex, HttpServletRequest req) {
+        return build(HttpStatus.BAD_REQUEST, ex.getMessage(), req, List.of());
+    }
     @ExceptionHandler(FeatureAccessException.class)
     ResponseEntity<Map<String, Object>> feature(FeatureAccessException ex) { return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("status", 403, "code", ex.getCode(), "message", ex.getMessage())); }
     @ExceptionHandler(AccessDeniedException.class)

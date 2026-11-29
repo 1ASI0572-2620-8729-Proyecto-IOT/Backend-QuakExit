@@ -9,6 +9,7 @@ public final class B2bDtos {
     public record BulkRegisterRequest(@NotNull Long buildingId, @NotEmpty List<@Valid DeviceRegistration> devices) {}
     public record DeviceRegistration(@NotBlank String deviceCode, @NotBlank @Pattern(regexp="^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$") String macAddress, @NotBlank String alias) {}
     public record BulkRegisterResponse(int registered, int skipped) {}
+    public record BatchCsvResponse(int registeredCount, int skippedCount, String status) {}
     public record AlarmResponse(boolean activated, int devicesAffected, String scope) {}
     public record CreateUnitRequest(@NotNull Long buildingId, @NotBlank @Size(max = 30) String unit,
                                     @NotNull Long residentId, List<@Positive Long> deviceIds) {}
@@ -30,6 +31,17 @@ public final class B2bDtos {
         int onlineDevices,
         int offlineDevices,
         int alertDevices,
+        java.util.Map<String, DeviceHealthMetrics> floors,
+        java.util.Map<String, DeviceHealthMetrics> towers
+    ) {}
+    public record BuildingDashboardDetails(
+        int departmentCount,
+        int totalDevices,
+        int onlineDevices,
+        int offlineDevices,
+        int alertDevices,
+        double onlinePercentage,
+        int activeAlerts,
         java.util.Map<String, DeviceHealthMetrics> floors,
         java.util.Map<String, DeviceHealthMetrics> towers
     ) {}

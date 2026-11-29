@@ -18,6 +18,7 @@ public class Simulation {
     @ManyToOne(fetch = FetchType.LAZY) @JoinColumn(name = "building_id") private Building building;
     @ManyToOne(fetch = FetchType.LAZY) @JoinColumn(name = "device_id") private Device device;
     @Column(name = "scheduled_at") private Instant scheduledAt;
+    @Column(length = 500) private String description;
     @Column(name = "started_at") private Instant startedAt;
     @Column(name = "finished_at") private Instant finishedAt;
     @ManyToOne(fetch = FetchType.LAZY, optional = false) @JoinColumn(name = "triggered_by", nullable = false) private User triggeredBy;

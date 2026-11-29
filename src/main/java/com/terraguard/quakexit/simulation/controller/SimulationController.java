@@ -25,4 +25,12 @@ public class SimulationController {
         return org.springframework.http.ResponseEntity.status(org.springframework.http.HttpStatus.CREATED)
             .body(service.schedule(request, user));
     }
+    @GetMapping("/schedule")
+    public java.util.List<ScheduleDrillResponse> listScheduled(
+            @RequestParam Long buildingId,
+            Authentication authentication) {
+        var user = users.findByEmailIgnoreCase(authentication.getName()).orElseThrow();
+        subscriptions.requireFeature(user, FeatureCode.COMMON_AREA_SIMULATIONS);
+        return service.listScheduled(buildingId, user);
+    }
 }

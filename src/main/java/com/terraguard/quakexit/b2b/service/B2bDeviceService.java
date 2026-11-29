@@ -58,6 +58,17 @@ public class B2bDeviceService {
         audit.record(user, "BULK_DEVICES_REGISTERED", "BUILDING", building.getId(), null, building.getId(), java.util.Map.of("registered", registered, "skipped", skipped, "source", "CSV"), null);
         return new BulkRegisterResponse(registered, skipped);
     }
+    @Transactional public BatchCsvResponse batchRegisterCsv(Long buildingId, org.springframework.web.multipart.MultipartFile file, User user) {
+        if (file == null || file.isEmpty()) {
+            throw new InvalidCsvException("El archivo CSV es obligatorio", java.util.List.of());
+        }
+        String name = file.getOriginalFilename();
+        if (name == null || !name.toLowerCase(java.util.Locale.ROOT).endsWith(".csv")) {
+            throw new InvalidCsvException("El archivo debe tener extension CSV", java.util.List.of());
+        }
+        BulkRegisterResponse result = bulkRegisterCsv(buildingId, file, user);
+        return new BatchCsvResponse(result.registered(), result.skipped(), "SUCCESS");
+    }
     @Transactional public AlarmResponse triggerAll(Long buildingId, User user) {
         buildings.findByIdAndOwnerId(buildingId, user.getId()).orElseThrow(() -> new ResourceNotFoundException("Edificio no encontrado"));
         var buildingDevices = devices.findByBuildingId(buildingId);

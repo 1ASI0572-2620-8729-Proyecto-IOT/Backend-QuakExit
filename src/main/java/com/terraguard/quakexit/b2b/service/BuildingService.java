@@ -68,6 +68,35 @@ public class BuildingService {
         );
     }
 
+    @Transactional(readOnly = true)
+    public BuildingDashboardDetails dashboard(Long buildingId, String tower, String floor, User owner) {
+        Building building = buildings.findByIdAndOwnerId(buildingId, owner.getId())
+            .orElseThrow(() -> new com.terraguard.quakexit.common.exception.ApiExceptions.ResourceNotFoundException("Edificio no encontrado"));
+
+        java.util.List<Device> buildingDevices = devices.findByBuildingId(buildingId).stream()
+            .filter(device -> tower == null || tower.isBlank()
+                || building.getName().equalsIgnoreCase(tower))
+            .filter(device -> floor == null || floor.isBlank()
+                || (device.getUnit() != null && device.getUnit().getUnitNumber().equalsIgnoreCase(floor)))
+            .toList();
+
+        Map<String, DeviceHealthMetrics> towers = new LinkedHashMap<>();
+        Map<String, DeviceHealthMetrics> floorsMap = new LinkedHashMap<>();
+        towers.put(building.getName(), metrics(buildingDevices));
+        for (Device device : buildingDevices) {
+            String department = device.getUnit() == null ? "SIN_ASIGNAR" : device.getUnit().getUnitNumber();
+            floorsMap.merge(department, metrics(List.of(device)), BuildingService::mergeMetrics);
+        }
+
+        int total = buildingDevices.size();
+        int online = count(buildingDevices, DeviceStatus.ONLINE);
+        int offline = count(buildingDevices, DeviceStatus.OFFLINE);
+        int alerts = count(buildingDevices, DeviceStatus.ALERT);
+        double onlinePercentage = total == 0 ? 0.0 : (online * 100.0 / total);
+        return new BuildingDashboardDetails(floorsMap.size(), total, online, offline, alerts,
+            Math.round(onlinePercentage * 100.0) / 100.0, alerts, floorsMap, towers);
+    }
+
     private int count(List<Device> devices, DeviceStatus status) {
         return (int) devices.stream().filter(device -> device.getStatus() == status).count();
     }
