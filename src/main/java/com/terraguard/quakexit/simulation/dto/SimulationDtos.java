@@ -11,4 +11,6 @@ public final class SimulationDtos {
     public record TriggerRequest(@NotNull SimulationTarget target, SimulationType type) {}
     public record DeviceActionResponse(@JsonProperty("device_id") Long deviceId, boolean success, @JsonProperty("error_message") String errorMessage) {}
     public record TriggerResponse(@JsonProperty("simulation_id") String simulationId, @JsonProperty("simulation_active") boolean simulationActive, @JsonProperty("duration_seconds") int durationSeconds, String target, List<DeviceActionResponse> results) {}
+    public record ScheduleDrillRequest(@NotNull Long buildingId, @NotNull java.time.Instant scheduledAt) {}
+    public record ScheduleDrillResponse(Long id, Long buildingId, java.time.Instant scheduledAt, String status) {}
 }

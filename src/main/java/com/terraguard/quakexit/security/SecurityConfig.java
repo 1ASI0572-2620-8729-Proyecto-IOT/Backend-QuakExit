@@ -48,7 +48,7 @@ public class SecurityConfig {
     }
     @Bean SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http.csrf(csrf -> csrf.disable()).cors(cors -> {}).sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-            .authorizeHttpRequests(auth -> auth.requestMatchers("/health", "/api/v1/auth/**", "/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll().requestMatchers("/api/v1/b2b/**").hasAnyRole("B2B_ADMIN", "BUILDING_ADMIN", "SYSTEM_ADMIN").anyRequest().authenticated())
+            .authorizeHttpRequests(auth -> auth.requestMatchers("/health", "/api/v1/auth/**", "/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll().requestMatchers("/api/v1/b2b/**").hasAnyRole("B2B_SUPERVISOR", "B2B_ADMIN", "BUILDING_ADMIN", "SYSTEM_ADMIN").anyRequest().authenticated())
             .exceptionHandling(e -> e.authenticationEntryPoint((req, res, ex) -> write(res, 401, "No autenticado")).accessDeniedHandler((req, res, ex) -> write(res, 403, "Acceso denegado")))
             .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();

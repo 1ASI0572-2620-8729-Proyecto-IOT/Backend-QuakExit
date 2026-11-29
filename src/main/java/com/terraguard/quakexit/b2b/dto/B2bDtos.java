@@ -24,4 +24,13 @@ public final class B2bDtos {
     ) {}
     public record BuildingResponse(Long id, String name, String address, String district, String city,
                                    Double latitude, Double longitude, Integer totalFloors) {}
+    public record DeviceHealthMetrics(int total, int online, int offline, int alert) {}
+    public record BuildingDashboardResponse(
+        int totalDevices,
+        int onlineDevices,
+        int offlineDevices,
+        int alertDevices,
+        java.util.Map<String, DeviceHealthMetrics> floors,
+        java.util.Map<String, DeviceHealthMetrics> towers
+    ) {}
 }

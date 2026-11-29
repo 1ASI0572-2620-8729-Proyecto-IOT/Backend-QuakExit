@@ -21,6 +21,18 @@ public class GlobalExceptionHandler {
     ResponseEntity<ApiError> conflict(RuntimeException ex, HttpServletRequest req) { return build(HttpStatus.CONFLICT, ex.getMessage(), req, List.of()); }
     @ExceptionHandler(InvalidCredentialsException.class)
     ResponseEntity<ApiError> unauthorized(RuntimeException ex, HttpServletRequest req) { return build(HttpStatus.UNAUTHORIZED, ex.getMessage(), req, List.of()); }
+    @ExceptionHandler(InvalidScheduleDateException.class)
+    ResponseEntity<ApiError> invalidScheduleDate(InvalidScheduleDateException ex, HttpServletRequest req) {
+        return build(HttpStatus.BAD_REQUEST, ex.getMessage(), req, List.of());
+    }
+    @ExceptionHandler(InvalidCsvException.class)
+    ResponseEntity<Map<String, Object>> invalidCsv(InvalidCsvException ex, HttpServletRequest req) {
+        return ResponseEntity.badRequest().body(Map.of(
+            "status", 400,
+            "message", ex.getMessage(),
+            "invalidRows", ex.getInvalidRows(),
+            "path", req.getRequestURI()));
+    }
     @ExceptionHandler(FeatureAccessException.class)
     ResponseEntity<Map<String, Object>> feature(FeatureAccessException ex) { return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("status", 403, "code", ex.getCode(), "message", ex.getMessage())); }
     @ExceptionHandler(AccessDeniedException.class)

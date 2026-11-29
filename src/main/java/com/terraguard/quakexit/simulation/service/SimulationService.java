@@ -2,7 +2,9 @@ package com.terraguard.quakexit.simulation.service;
 
 import com.terraguard.quakexit.common.enums.DomainEnums.*;
 import com.terraguard.quakexit.common.exception.ApiExceptions.BusinessRuleException;
+import com.terraguard.quakexit.common.exception.ApiExceptions.InvalidScheduleDateException;
 import com.terraguard.quakexit.audit.service.AuditService;
+import com.terraguard.quakexit.b2b.repository.BuildingRepository;
 import com.terraguard.quakexit.device.entity.Device;
 import com.terraguard.quakexit.device.repository.DeviceRepository;
 import com.terraguard.quakexit.iam.entity.User;
@@ -24,6 +26,27 @@ public class SimulationService {
     private final SimulationResultRepository simulationResults;
     private final DeviceRepository devices;
     private final AuditService audit;
+    private final BuildingRepository buildings;
+    @Transactional
+    public ScheduleDrillResponse schedule(ScheduleDrillRequest request, User user) {
+        if (request.scheduledAt().isBefore(java.time.Instant.now())) {
+            throw new InvalidScheduleDateException("La fecha del simulacro no puede estar en el pasado");
+        }
+        var building = buildings.findByIdAndOwnerId(request.buildingId(), user.getId())
+            .orElseThrow(() -> new com.terraguard.quakexit.common.exception.ApiExceptions.ResourceNotFoundException("Edificio no encontrado"));
+        Simulation simulation = Simulation.builder()
+            .type(SimulationType.SCHEDULED)
+            .status(SimulationStatus.PENDING)
+            .building(building)
+            .scheduledAt(request.scheduledAt())
+            .triggeredBy(user)
+            .build();
+        simulation = simulations.save(simulation);
+        audit.record(user, "DRILL_SCHEDULED", "SIMULATION", simulation.getId(), null, building.getId(),
+            java.util.Map.of("scheduledAt", request.scheduledAt().toString()), null);
+        return new ScheduleDrillResponse(simulation.getId(), building.getId(),
+            simulation.getScheduledAt(), simulation.getStatus().name());
+    }
     @Transactional public TriggerResponse trigger(TriggerRequest request, User user) {
         validatePermission(request.target(), user);
         List<Device> targetDevices = targetDevices(request.target(), user);

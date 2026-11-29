@@ -17,4 +17,12 @@ public class SimulationController {
     private final UserRepository users;
     private final SubscriptionService subscriptions;
     @PostMapping("/trigger") public TriggerResponse trigger(@Valid @RequestBody TriggerRequest request, Authentication authentication) { var user = users.findByEmailIgnoreCase(authentication.getName()).orElseThrow(); subscriptions.requireFeature(user, request.target() == SimulationTarget.COMMON_AREAS ? FeatureCode.COMMON_AREA_SIMULATIONS : FeatureCode.MANUAL_SIMULATIONS); return service.trigger(request, user); }
+    @PostMapping("/schedule")
+    public org.springframework.http.ResponseEntity<ScheduleDrillResponse> schedule(
+            @Valid @RequestBody ScheduleDrillRequest request, Authentication authentication) {
+        var user = users.findByEmailIgnoreCase(authentication.getName()).orElseThrow();
+        subscriptions.requireFeature(user, FeatureCode.COMMON_AREA_SIMULATIONS);
+        return org.springframework.http.ResponseEntity.status(org.springframework.http.HttpStatus.CREATED)
+            .body(service.schedule(request, user));
+    }
 }

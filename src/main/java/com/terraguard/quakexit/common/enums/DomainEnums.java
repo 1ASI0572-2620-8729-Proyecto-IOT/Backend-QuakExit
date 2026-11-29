@@ -3,7 +3,7 @@ package com.terraguard.quakexit.common.enums;
 public final class DomainEnums {
     private DomainEnums() {}
 
-    public enum Role { HOMEOWNER, B2B_ADMIN, BUILDING_ADMIN, SYSTEM_ADMIN }
+    public enum Role { HOMEOWNER, B2B_SUPERVISOR, B2B_ADMIN, BUILDING_ADMIN, SYSTEM_ADMIN }
     public enum PropertyType { HOUSE, APARTMENT }
     public enum OwnershipRole { OWNER, RENTER, BUILDING_ADMIN }
     public enum DeviceStatus { ONLINE, OFFLINE, ALERT, SLEEPING }

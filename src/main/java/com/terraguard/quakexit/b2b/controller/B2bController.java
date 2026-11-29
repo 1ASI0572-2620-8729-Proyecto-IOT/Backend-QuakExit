@@ -22,6 +22,18 @@ public class B2bController {
     private final BuildingService buildings;
     private final UserRepository users;
     private final SubscriptionService subscriptions;
+    @GetMapping("/dashboard/overview")
+    public ResponseEntity<?> dashboard(Authentication authentication) {
+        var user = user(authentication);
+        if (user.getRole() != com.terraguard.quakexit.common.enums.DomainEnums.Role.B2B_SUPERVISOR
+            && user.getRole() != com.terraguard.quakexit.common.enums.DomainEnums.Role.B2B_ADMIN
+            && user.getRole() != com.terraguard.quakexit.common.enums.DomainEnums.Role.BUILDING_ADMIN
+            && user.getRole() != com.terraguard.quakexit.common.enums.DomainEnums.Role.SYSTEM_ADMIN) {
+            throw new org.springframework.security.access.AccessDeniedException("Acceso denegado");
+        }
+        subscriptions.requireFeature(user, FeatureCode.BUILDING_MANAGEMENT);
+        return ResponseEntity.ok(buildings.dashboard(user));
+    }
     @PostMapping("/devices/bulk-register") public ResponseEntity<BulkRegisterResponse> bulkRegister(@Valid @RequestBody BulkRegisterRequest request, Authentication authentication) { var user = user(authentication); subscriptions.requireFeature(user, FeatureCode.BULK_DEVICE_REGISTRATION); return ResponseEntity.status(HttpStatus.CREATED).body(service.bulkRegister(request, user)); }
     @PostMapping(value = "/devices/bulk-register-csv", consumes = MediaType.MULTIPART_FORM_DATA_VALUE) public ResponseEntity<BulkRegisterResponse> bulkRegisterCsv(@RequestParam Long buildingId, @RequestPart("file") MultipartFile file, Authentication authentication) { var user = user(authentication); subscriptions.requireFeature(user, FeatureCode.BULK_DEVICE_REGISTRATION); return ResponseEntity.status(HttpStatus.CREATED).body(service.bulkRegisterCsv(buildingId, file, user)); }
     @PostMapping("/alarms/trigger-all") public AlarmResponse triggerAll(@RequestParam Long buildingId, Authentication authentication) { var user = user(authentication); subscriptions.requireFeature(user, FeatureCode.COMMON_AREA_ALARMS); return service.triggerAll(buildingId, user); }
