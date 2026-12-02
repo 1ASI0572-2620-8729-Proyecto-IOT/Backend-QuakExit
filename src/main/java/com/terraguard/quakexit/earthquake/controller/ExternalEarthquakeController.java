@@ -5,6 +5,7 @@ import com.terraguard.quakexit.earthquake.service.EarthquakeIntegrationService;
 import com.terraguard.quakexit.iam.repository.UserRepository;
 import com.terraguard.quakexit.subscription.model.SubscriptionEnums.FeatureCode;
 import com.terraguard.quakexit.subscription.service.SubscriptionService;
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
@@ -19,6 +20,7 @@ public class ExternalEarthquakeController {
     private final UserRepository users;
     private final SubscriptionService subscriptions;
 
+    @Operation(summary = "Consultar sismos recientes de USGS", description = "Obtiene el sismo mas reciente proveniente de USGS, filtrado por magnitud minima y region opcional.")
     @GetMapping("/recent-quakes")
     public EarthquakeResponse recentQuakes(
             @RequestParam(defaultValue = "4.0") double minMagnitude,

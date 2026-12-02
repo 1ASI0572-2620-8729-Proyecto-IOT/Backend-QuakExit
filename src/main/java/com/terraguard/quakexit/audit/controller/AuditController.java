@@ -6,6 +6,7 @@ import com.terraguard.quakexit.subscription.model.SubscriptionEnums.FeatureCode;
 import com.terraguard.quakexit.subscription.service.SubscriptionService;
 import com.terraguard.quakexit.iam.entity.User;
 import com.terraguard.quakexit.iam.repository.UserRepository;
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.time.Instant;
 import lombok.RequiredArgsConstructor;
@@ -22,6 +23,7 @@ public class AuditController {
     private final UserRepository users;
     private final SubscriptionService subscriptions;
 
+    @Operation(summary = "Consultar registros de auditoria", description = "Busca acciones realizadas en el sistema y permite filtrarlas por usuario, accion, entidad, propiedad, edificio y fechas.")
     @GetMapping
     public Page<AuditResponse> search(@RequestParam(required = false) Long userId,
                                       @RequestParam(required = false) String action,
