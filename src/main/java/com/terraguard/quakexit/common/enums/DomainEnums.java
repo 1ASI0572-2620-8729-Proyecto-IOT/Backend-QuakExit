@@ -15,4 +15,5 @@ public final class DomainEnums {
     public enum Severity { LOW, MODERATE, HIGH, CRITICAL }
     public enum SimulationType { MANUAL, SCHEDULED }
     public enum SimulationStatus { PENDING, RUNNING, COMPLETED, FAILED, CANCELLED }
+    public enum DeviceCommandStatus { PENDING, DELIVERED, COMPLETED, FAILED, EXPIRED }
 }

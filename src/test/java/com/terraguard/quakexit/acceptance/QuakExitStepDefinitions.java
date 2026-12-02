@@ -35,6 +35,7 @@ import com.terraguard.quakexit.device.controller.DeviceController;
 import com.terraguard.quakexit.device.dto.DeviceDtos.BindRequest;
 import com.terraguard.quakexit.device.dto.DeviceDtos.DeviceResponse;
 import com.terraguard.quakexit.device.service.DeviceService;
+import com.terraguard.quakexit.device.service.EmergencyTestService;
 import com.terraguard.quakexit.iam.controller.AuthController;
 import com.terraguard.quakexit.iam.dto.AuthDtos.AuthResponse;
 import com.terraguard.quakexit.iam.dto.AuthDtos.LoginRequest;
@@ -59,6 +60,7 @@ public class QuakExitStepDefinitions {
     private final ObjectMapper objectMapper = new ObjectMapper();
     private AuthService authService;
     private DeviceService deviceService;
+    private EmergencyTestService emergencyTestService;
     private UserRepository userRepository;
     private SubscriptionService subscriptions;
     private MockMvc mockMvc;
@@ -76,6 +78,7 @@ public class QuakExitStepDefinitions {
     public void setUp() {
         authService = mock(AuthService.class);
         deviceService = mock(DeviceService.class);
+        emergencyTestService = mock(EmergencyTestService.class);
         userRepository = mock(UserRepository.class);
         subscriptions = mock(SubscriptionService.class);
         b2bDevices = mock(B2bDeviceService.class);
@@ -84,7 +87,7 @@ public class QuakExitStepDefinitions {
         simulations = mock(SimulationService.class);
         mockMvc = MockMvcBuilders.standaloneSetup(
                 new AuthController(authService),
-                new DeviceController(deviceService, userRepository, subscriptions),
+                new DeviceController(deviceService, emergencyTestService, userRepository, subscriptions),
                 new B2bController(b2bDevices, buildingUnits, buildings, userRepository, subscriptions),
                 new SimulationController(simulations, userRepository, subscriptions))
                 .setControllerAdvice(new GlobalExceptionHandler())
