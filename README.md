@@ -98,7 +98,18 @@ POST /api/v1/subscriptions/webhook
 }
 ```
 
-En produccion `PAYMENT_SIMULATION_ENABLED` debe permanecer en `false`. El esquema completo se crea con las migraciones Flyway `V1__create_core_schema.sql`, `V2__add_observability_notifications_maintenance.sql` y `V3__add_subscriptions_and_orders.sql`; el despliegue debe ejecutar Flyway (`FLYWAY_ENABLED=true`).
+En produccion `PAYMENT_SIMULATION_ENABLED` debe permanecer en `false`. El esquema completo se crea con las migraciones Flyway de `V1__create_core_schema.sql` a `V6__add_device_commands.sql`; el despliegue debe ejecutar Flyway (`FLYWAY_ENABLED=true`).
+
+## Simulacro físico de emergencia
+
+Con el dispositivo actualizado con el código de [firmware.md](./firmware.md), el usuario autenticado puede encolar una prueba de cinco segundos para uno de sus dispositivos:
+
+```text
+POST /api/v1/devices/{deviceId}/emergency-test
+Authorization: Bearer <JWT>
+```
+
+La placa consulta los comandos pendientes en `GET /api/v1/internal/devices/{deviceCode}/commands/next` y confirma el resultado con `POST /api/v1/internal/devices/{deviceCode}/commands/{commandId}/complete`. Durante la prueba, el firmware enciende la luz blanca, activa el relé y hace sonar la sirena en pulsos; al terminar, vuelve al estado normal. Una orden que no se recoja en 30 segundos caduca. Ambos endpoints de comunicación también requieren el JWT del propietario del dispositivo.
 
 ## Ejecutar como JAR
 
